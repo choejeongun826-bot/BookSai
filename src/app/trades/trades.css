@@ -1,0 +1,10 @@
+.trades{max-width:52rem;margin:0 auto;padding:1.5rem 1rem 7rem;color:#111827}
+.trades h1{font-size:1.85rem;font-weight:750;margin:0 0 1.25rem}
+.trades h2{font-size:1.16rem;font-weight:700;margin:.4rem 0 .7rem}
+.trade-card{display:block;border:1px solid #dbe2e9;background:white;border-radius:1rem;padding:1.2rem;margin:.85rem 0;overflow-wrap:anywhere}
+.trade-card p{margin:.45rem 0}.trade-card small,.trade-card time{color:#526477}
+.trade-card dl{display:grid;grid-template-columns:1fr auto;gap:.45rem;padding:.75rem 0}.trade-card dd{font-weight:650}
+.trades button,.trade-tabs a{background:#193b60;color:white;border-radius:.65rem;min-height:44px;padding:.55rem 1rem;margin:.25rem .4rem .25rem 0;cursor:pointer}
+.trades button:disabled{opacity:.5}.trade-tabs{display:flex;gap:.25rem}.trade-tabs a{background:#f3f6f9;color:#193b60}.trade-tabs a[aria-current]{background:#193b60;color:white}
+.trades label{display:block;font-weight:600;margin:.65rem 0}.trades input:not([type=hidden]),.trades textarea,.trades select{display:block;width:100%;border:1px solid #acb9c6;border-radius:.5rem;padding:.6rem;background:white;color:#111827}
+.trades [role=alert]{padding:.7rem;background:#fff1eb;color:#842e0a;border-radius:.5rem}.trades details{margin:1rem 0}.trades summary{cursor:pointer;font-weight:650}.trade-log{border-left:2px solid #dbe2e9;padding-left:1rem}.trade-chat{list-style:none;padding:0}.trade-chat li{padding:.6rem 0;border-bottom:1px solid #e5e9ee;white-space:pre-wrap}
