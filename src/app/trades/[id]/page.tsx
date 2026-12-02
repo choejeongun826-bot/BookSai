@@ -3,6 +3,7 @@ import {notFound,redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {seoul,won,statusName} from "@/lib/trades";
 import Chat from "@/components/trades/chat";
+import Fulfillment from "@/components/trades/fulfillment";
 import {changeSchedule} from "../actions";
 import "../trades.css";
 
@@ -27,6 +28,7 @@ export default async function TradeDetail({params,searchParams}:{params:Promise<
     {["NEGOTIATING","RENTING"].includes(t.status)&&a.proposed_by!==user.id&&!a.accepted_at&&<button name="action" value="accept">이 일정에 동의</button>}
     {["REQUESTED","NEGOTIATING","PAYMENT_PENDING"].includes(t.status)&&<button name="action" value="cancel">{owner?"신청 거절":"신청 취소"}</button>}</form>
     {["NEGOTIATING","PAYMENT_PENDING","RENTING","RETURN_PENDING"].includes(t.status)&&<details><summary>{["RENTING","RETURN_PENDING"].includes(t.status)?"반납 일정 제안":"다른 일정 제안"}</summary><form action={changeSchedule}>{fields}<label>날짜와 시간 (한국 시간)<input type="datetime-local" name="time" required/></label><label>교내 장소<input name="location" defaultValue={a.location} maxLength={160} required/></label><button name="action" value="propose">일정 제안 보내기</button></form></details>}</>}</section>}
+    <Fulfillment trade={{id:t.id,status:t.status,allow_buyout:t.allow_buyout,proposal_version:t.proposal_version,owner_id:t.owner_id,borrower_id:t.borrower_id,payment_until:t.payment_until,outcome:t.outcome,listing_id:t.listing_id}} viewer={user.id}/>
     <Chat id={id} viewer={user.id} participant={participant}/>
     <section className="trade-card"><h2>거래 기록</h2>{events?.map(e=><p className="trade-log" key={e.id}>{e.body}<br/><small>{seoul(e.created_at)}</small></p>)}</section></main>;
 }
