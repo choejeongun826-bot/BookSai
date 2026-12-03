@@ -38,10 +38,10 @@ begin
    select book_id,'로컬 가상 표본','demo-'||i,current_date-i,'sold',ref_price+(i-3)*500 from generate_series(1,5)i on conflict do nothing;
   due:=(now() at time zone 'Asia/Seoul')::date+case when n=36 then 7 else 90 end;
   meetup:=case when n=36 then now()-interval '3 days' else now()+ make_interval(days=>1+(n%5)) end;
-  insert into public.book_listings(id,university_id,book_id,owner_id,status,reference_price,rental_price,price_basis,available_at,return_due,location,allow_buyout,condition,course,department,notes)
+  insert into public.book_listings(id,university_id,book_id,owner_id,status,reference_price,rental_price,price_basis,available_at,return_due,location,allow_buyout,condition,course,department,created_at,notes)
    values(listing_id,school,book_id,owner_student,case n when 35 then 'reserved' when 36 then 'rented' else 'available' end,
    ref_price,ref_price/2,jsonb_build_object('type','sold','count',5,'reference',ref_price,'source','로컬 가상 표본'),meetup,due,
-   case when n%2=0 then '학생회관' else '중앙도서관 앞' end,true,(array['new','good','used'])[1+(n%3)],subjects[idx],departments[idx],
+   case when n%2=0 then '학생회관' else '중앙도서관 앞' end,true,(array['new','good','used'])[1+(n%3)],subjects[idx],departments[idx],now()-make_interval(days=>1+n/8,mins=>n),
    case when n%2=0 then '가상 테스트 교재 · 연필 밑줄이 있습니다.' else '가상 테스트 교재 · 깨끗하게 보관했습니다.' end) on conflict(id) do nothing;
   insert into public.book_images(listing_id,path) values(listing_id,owner_student||'/'||listing_id||'.png') on conflict(path) do nothing;
   if n>=33 then

@@ -17,7 +17,7 @@ export default async function Auth({searchParams}:{searchParams:Promise<{mode?:s
       <input type="hidden" name="mode" value={signup?'signup':'login'}/>
       <label>학교 이메일<input name="email" type="email" autoComplete="email" required placeholder="student@syuin.ac.kr"/></label>
       <label>비밀번호<input name="password" type="password" minLength={signup?10:1} maxLength={128} autoComplete={signup?'new-password':'current-password'} required/></label>
-      {signup && <><label>대학교<select name="university" required>{schools?.data?.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+      {signup && <><label>대학교<select name="university" aria-label="대학교" required>{schools?.data?.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
       <label>학과<input name="department" maxLength={80} required/></label><label>닉네임<input name="nickname" maxLength={32} required/></label>
       <label className="flex gap-2 items-start"><input type="checkbox" name="terms" required/><span>학교 인증 및 교재 거래를 위해 이메일, 닉네임, 학과를 저장하는 데 동의하며 <Link className="underline" href="/terms">이용약관</Link>과 <Link className="underline" href="/privacy">개인정보처리방침</Link>을 확인했습니다.</span></label></>}
       <button className="primary">{signup?'가입 및 인증 메일 요청':'로그인'}</button>
