@@ -28,6 +28,8 @@ pnpm dev --hostname 127.0.0.1
 
 ## 외부 연동
 
+학교 이메일 가입 확인 템플릿은 `supabase/templates/confirmation.html`에 있다. 호스팅한 프로젝트에서는 Supabase **Authentication → Email Templates → Confirm signup**에 이 템플릿을 적용한다. Site URL은 사용자가 실제로 접속하는 HTTPS 원점 및 NEXT_PUBLIC_SITE_URL과 일치시킨다. 로컬 시연과 가입에도 `127.0.0.1` 주소를 사용한다. [Supabase 이메일 템플릿 문서](https://supabase.com/docs/guides/auth/auth-email-templates)
+
 - 서지 검색은 기존 DB를 먼저 사용한다. 국립중앙도서관 서지정보 Open API 사용 신청 후 승인 키를 서버에 NL_ISBN_API_KEY로 설정한다. 중고가격 표본은 별도의 사용권과 출처가 필요하다. 관리자가 출처·거래가/호가를 입력할 수 있다.
 - Vercel Cron이 매일 00:00 UTC(한국 09:00) 반납 리마인더를 생성한다. 스케줄 실행 권한과 중복 방지를 확인한다. 동의 기반 웹 푸시를 쓸 경우 로컬에서 VAPID 키 쌍을 생성해 공개 키만 NEXT_PUBLIC_VAPID_PUBLIC_KEY에, 개인 키와 발신자 연락처는 VAPID_PRIVATE_KEY 및 VAPID_SUBJECT에 입력한다. 알림함은 웹 푸시 없이도 사용할 수 있다.
 - 시연용 DB의 데이터·키·비밀번호·세션·결제 응답은 Git에 추가하지 않는다. Actions는 매번 러너 내부에 새 테스트 스택을 생성한다. 배포·테스트 도구에는 책사이 저장소와 책사이 프로젝트 권한만 제공한다.
