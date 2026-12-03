@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { manage, saveAd } from "./actions";
+import { isLocalDemo } from "./demo/runtime";
 import s from "./admin.module.css";
 
 const tabs = { overview:"대시보드",members:"회원",books:"교재·가격",trades:"거래·분쟁",ads:"캠퍼스 광고",settings:"학교 설정",audit:"감사 기록" };
@@ -42,7 +43,7 @@ async function Overview({ db }: {db:Db}){
       ["정상 반납률 · 목표 95%",ratio(t.returned,t.return_base)],["총 결제액",amount(t.gross)],["환불액",amount(t.refunds)],
       ["플랫폼 수수료",amount(t.fees)],["결제 운영원가",amount(t.costs)],["정산 대기",amount(t.pending)],["정산 완료",amount(t.settled)]
     ]}/><small>정상 반납률은 반납 기한이 도래한 대여 중 기한 안에 양측이 반납을 확인한 비율입니다. 합의 인수 건은 제외합니다.</small></section>)}
-    <p className={s.muted}>시범 운영 목표는 실제 대여 30건, 재이용 의향 70%, 유료 광고 참여 의향 3곳입니다. 의향은 별도 설문으로 측정합니다.</p></>;
+    <Link className={s.action} href="/admin/pilot">재이용 및 유료 광고 참여 의향 보기</Link></>;
 }
 async function Members({db,q,schools}:{db:Db;q:string;schools:School[]}) {
   let req=db.from("profiles").select("id,nickname,department,university_id,school_verifications(method),listing_restrictions(reason)").order("created_at",{ascending:false}).limit(50);
@@ -120,7 +121,7 @@ export default async function Admin({searchParams}:{searchParams:Promise<Query>}
   const {section,q="",notice}=await searchParams;
   const tab:Tab=section&&Object.hasOwn(tabs,section)?section as Tab:"overview";
   const {data:schools,error}=await db.from("universities").select("id,name").order("name");if(error)throw new Error("학교 목록을 불러올 수 없습니다.");
-  return <main className={s.shell}><div className={s.heading}><h1>운영 관리</h1><p>책사이 관리자</p></div><nav className={s.nav} aria-label="관리 메뉴">{Object.entries(tabs).map(([k,v])=><Link key={k} aria-current={k===tab?"page":undefined} href={"/admin?section="+k}>{v}</Link>)}</nav>
+  return <main className={s.shell}><div className={s.heading}><h1>운영 관리</h1><p>책사이 관리자</p></div><nav className={s.nav} aria-label="관리 메뉴">{Object.entries(tabs).map(([k,v])=><Link key={k} aria-current={k===tab?"page":undefined} href={"/admin?section="+k}>{v}</Link>)}{isLocalDemo()&&<Link href="/admin/demo">개발용 테스트</Link>}</nav>
     {notice&&<p role="status" className={s.notice}>{notice==="saved"?"저장했습니다.":"저장하지 못했습니다. 입력값과 권한을 확인해 주세요."}</p>}
     {tab==="overview"&&<Overview db={db}/>} {tab==="members"&&<Members db={db} q={q.slice(0,100)} schools={schools}/>}
     {tab==="books"&&<Books db={db} q={q.slice(0,100)}/>} {tab==="trades"&&<Trades db={db} q={q.slice(0,100)}/>}

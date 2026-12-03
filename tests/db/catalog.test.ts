@@ -34,13 +34,17 @@ test('동일 판본의 유효 표본 다섯 건을 요구하고 이상가·다�
   await db.exec('reset role');
   await db.query("insert into book_price_samples(book_id,source,source_ref,observed_on,price_type,price) values($1,'자료','5',current_date,'sold',12000),($1,'자료','6',current_date,'sold',100000)",[book]);
   await asStudent(db,owner);
-  expect((await db.query('select quote_book($1) q',[book])).rows[0].q).toMatchObject({reference:12000,count:5,type:'sold'});
+  expect((await db.query<{q:unknown}>('select quote_book($1) q',[book])).rows[0].q).toMatchObject({reference:12000,count:5,type:'sold'});
 });
 test('등록 RPC가 대여료를 산정하고 동일 대학에만 매물과 사진을 공개한다',async()=>{
+  await db.exec('reset role');
+  const listingISBN='9780306406157';
+  const fixture=(await db.query<{id:string}>("insert into books(isbn,title,author,publisher,edition) values($1,'등록 교재','저자','출판사','1판') returning id",[listingISBN])).rows[0];
+  await db.query("insert into book_price_reviews(book_id,reference_price,reason) values($1,12000,'등록 테스트 기준가')",[fixture.id]);
   await asStudent(db,owner);
   const path=owner+'/'+crypto.randomUUID()+'.jpg';
   await db.query("insert into storage.objects(bucket_id,name) values('book-photos',$1)",[path]);
-  const payload={isbn,title:'테스트 교재',author:'테스트 저자',publisher:'테스트 출판사',edition:'1판',condition:'good',department:'전산',course:'소프트웨어',location_id:location,available_at:new Date(Date.now()+86400000).toISOString(),return_due:new Date(Date.now()+90*86400000).toISOString().slice(0,10),rental_price:1};
+  const payload={isbn:listingISBN,title:'등록 교재',author:'저자',publisher:'출판사',edition:'1판',condition:'good',department:'전산',course:'소프트웨어',location_id:location,available_at:new Date(Date.now()+86400000).toISOString(),return_due:new Date(Date.now()+90*86400000).toISOString().slice(0,10),rental_price:1};
   await expect(db.query('select register_listing($1,$2)',[{...payload,edition:'다른 판'},path])).rejects.toThrow();
   const listing=(await db.query<{id:string}>('select register_listing($1,$2) id',[payload,path])).rows[0].id;
   await asStudent(db,neighbor);

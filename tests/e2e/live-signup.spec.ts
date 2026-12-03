@@ -1,0 +1,33 @@
+import { test,expect } from '@playwright/test';
+import { live,onlyLocal,credentials } from './live-helpers';
+test.skip(!live,'BOOKSAI_LIVE_E2E=1과 로컬 테스트 스택 필요');
+test('학교 가입과 실제 테스트 메일의 인증 링크',async({page,request,baseURL})=>{
+  onlyLocal(baseURL!);
+  const mailbox=onlyLocal(process.env.E2E_MAIL_URL||'http://127.0.0.1:55324').origin;
+  const email='signup-'+crypto.randomUUID()+'@booksai.test';
+  await page.goto('/auth?mode=signup');
+  await page.getByLabel('학교 이메일',{exact:true}).fill(email);
+  await page.getByLabel('비밀번호',{exact:true}).fill(credentials().password);
+  await page.getByLabel('대학교',{exact:true}).selectOption({label:'삼육대학교'});
+  await page.getByLabel('학과',{exact:true}).fill('생명과학과');
+  await page.getByLabel('닉네임',{exact:true}).fill('새내기 독자');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button',{name:'가입 및 인증 메일 요청'}).click();
+  await expect(page.getByRole('status')).toContainText('인증 링크');
+  let messageId='';
+  await expect.poll(async()=>{
+    const response=await request.get(mailbox+'/api/v1/messages');
+    if(!response.ok())return false;
+    const list=await response.json() as {messages?:{ID:string;To:{Address:string}[]}[]};
+    messageId=list.messages?.find(m=>m.To.some(t=>t.Address===email))?.ID||'';
+    return !!messageId;
+  },{timeout:30000}).toBe(true);
+  const response=await request.get(mailbox+'/api/v1/message/'+messageId);
+  expect(response.ok()).toBe(true);
+  const {HTML}=await response.json() as {HTML:string};
+  const hrefs=[...HTML.matchAll(/href=["']([^"']+)["']/gi)].map(m=>m[1].replaceAll('&amp;','&'));
+  const confirm=hrefs.find(h=>h.includes('/auth/v1/verify')||h.includes('/auth/callback'));
+  if(!confirm)throw Error('로컬 확인 메일에 인증 링크가 없습니다.');
+  onlyLocal(confirm);await page.goto(confirm);await expect(page).toHaveURL(/\/books(?:\?|$)/);
+  await page.goto('/me');await expect(page.getByText(/학교 인증 완료/)).toBeVisible();
+});

@@ -1,0 +1,11 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { configured } from "@/lib/supabase/config";
+import { logout } from "@/app/auth/actions";
+export default async function Account(){
+ const db=configured?await createClient():null;const user=db?(await db.auth.getUser()).data.user:null;
+ if(!db||!user)return <section className="legal"><h1>마이페이지</h1><p>학교 계정으로 로그인하면 등록한 교재와 거래 내역을 확인할 수 있어요.</p><Link className="primary" href="/auth">로그인</Link></section>;
+ const [profile,campus,admin,listings,favorites,money,borrowed,warnings]=await Promise.all([db.from("profiles").select("nickname,department,universities(name)").eq("id",user.id).maybeSingle(),db.rpc("current_university"),db.rpc("is_admin"),db.from("book_listings").select("id,books(title)").eq("owner_id",user.id),db.from("favorites").select("listing_id").eq("user_id",user.id),db.from("settlements").select("*").eq("owner_id",user.id),db.from("rental_transactions").select("id,title,status").eq("borrower_id",user.id),db.from("penalties").select("*").eq("user_id",user.id)]);
+ const fmt=(n:number)=>n.toLocaleString("ko-KR")+"원";
+ return <section className="home-section"><h1 className="text-3xl font-bold">{profile.data?.nickname||"학생"}님의 마이페이지</h1><p>{profile.data?.department} · {campus.data?"학교 인증 완료":"학교 인증 대기"}</p><div className="account-grid"><section><h2>내 등록 교재</h2>{listings.data?.map(l=><Link href={"/books/"+l.id} key={l.id}>{(l.books as unknown as {title:string})?.title||"교재 상세"}</Link>)}<Link href="/books/new">교재 등록</Link></section><section><h2>찜한 교재</h2>{favorites.data?.length?favorites.data.map((f,i)=><Link href={"/books/"+f.listing_id} key={f.listing_id}>찜한 교재 {i+1} 보기</Link>):<p>찜한 교재가 없습니다.</p>}</section><section><h2>대여 및 정산</h2><p>빌린 거래 {borrowed.data?.length||0}건</p>{money.error?<p>정산 내역 조회 실패</p>:money.data?.length?money.data.map(m=><p key={m.id}>{m.status} · {fmt(m.amount)}</p>):<p>정산 내역이 없습니다.</p>}<Link href="/trades">빌리는 교재와 빌려주는 교재</Link></section><section><h2>계정과 고객지원</h2><p>누적 조치 {warnings.data?.length||0}건</p><Link href="/notifications">알림 및 설정</Link><Link href="/me/support">고객지원 · 탈퇴 신청</Link><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link>{admin.data&&<Link href="/admin">관리자 페이지</Link>}<form action={logout}><button className="primary">로그아웃</button></form></section></div></section>;
+}

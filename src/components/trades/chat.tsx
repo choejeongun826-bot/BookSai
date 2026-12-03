@@ -27,11 +27,11 @@ export default function Chat({id,viewer,participant}:{id:string;viewer:string;pa
     if(open&&participant){await db.rpc("read_trade_chat",{p_trade:id});setUnread(0);}
   },[db,id,viewer,open,participant]);
   useEffect(()=>{
-    void load();
+    const initial=setTimeout(()=>void load(),0);
     const channel=db.channel("trade-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"transaction_id=eq."+id},()=>void load())
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"transaction_events",filter:"transaction_id=eq."+id},()=>router.refresh()).subscribe();
     const timer=setInterval(()=>{if(document.visibilityState==="visible"){void load();router.refresh();}},15000);
-    return ()=>{clearInterval(timer);void db.removeChannel(channel);};
+    return ()=>{clearTimeout(initial);clearInterval(timer);void db.removeChannel(channel);};
   },[load,db,id,router]);
   async function send(form:HTMLFormElement) {
     setBusy(true);setError("");

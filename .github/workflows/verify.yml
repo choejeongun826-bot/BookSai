@@ -1,0 +1,50 @@
+name: BookSai integration
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/screens/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: booksai-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: true
+      NEXT_TELEMETRY_DISABLED: 1
+      BOOKSAI_LIVE_E2E: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v3
+        with:
+          version: ^2
+      - run: supabase start > /dev/null
+      - run: node scripts/local-env.mjs
+      - run: node --env-file=.env.local scripts/seed-demo.mjs
+      - name: Mask runner-local session settings
+        shell: bash
+        run: |
+          for filename in .env.local .env.test.local; do
+            while IFS='=' read -r name value; do
+              case "$name" in *KEY*|*PASSWORD*|*SECRET*) printf '::add-mask::%s\n' "$value";; esac
+            done < "$filename"
+          done
+      - run: pnpm lint && pnpm typecheck && pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node --env-file=.env.local node_modules/@playwright/test/cli.js test
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: booksai-demo-screens
+          path: docs/screens/*.png
+          retention-days: 7
