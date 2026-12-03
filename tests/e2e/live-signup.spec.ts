@@ -1,4 +1,5 @@
 import { test,expect } from '@playwright/test';
+import {createClient} from '@supabase/supabase-js';
 import { live,onlyLocal,credentials } from './live-helpers';
 test.skip(!live,'BOOKSAI_LIVE_E2E=1과 로컬 테스트 스택 필요');
 test('학교 가입과 실제 테스트 메일의 인증 링크',async({page,request,baseURL})=>{
@@ -30,4 +31,11 @@ test('학교 가입과 실제 테스트 메일의 인증 링크',async({page,req
   if(!confirm)throw Error('로컬 확인 메일에 인증 링크가 없습니다.');
   onlyLocal(confirm);await page.goto(confirm);await expect(page).toHaveURL(/\/books(?:\?|$)/);
   await page.goto('/me');await expect(page.getByText(/학교 인증 완료/)).toBeVisible();
+  await page.goto('/me/close');await page.getByLabel('현재 비밀번호').fill(credentials().password);
+  await page.getByRole('checkbox').check();await page.getByRole('button',{name:'회원탈퇴 확정'}).click();
+  await expect(page.getByRole('status')).toContainText('회원탈퇴를 완료했습니다');
+  const {url,key,password}=credentials();
+  const client=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  const denied=await client.auth.signInWithPassword({email,password});
+  expect(denied.error).toBeTruthy();
 });
