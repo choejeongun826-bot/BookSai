@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {CampusAds} from '@/components/ads';
 import {student,photos} from '@/lib/catalog-server';
 import {conditionNames,type Listing} from '@/lib/catalog';
 import {CatalogCards} from '@/components/catalog-cards';
@@ -37,5 +38,5 @@ export default async function Books({searchParams}:{searchParams:Promise<Params>
     <button className="primary sm:col-start-3">검색하기</button></form>
     <p>{count?.toLocaleString('ko-KR')}개 매물</p>{rows.length?<CatalogCards rows={rows} urls={urls}/>:<p className="empty-panel">조건에 맞는 교재가 없습니다. <Link href="/books">전체 교재 보기</Link></p>}
     <nav className="flex gap-4">{page>1 && <Link href={link(page-1)}>이전</Link>}{(count??0)>page*24 && <Link href={link(page+1)}>다음</Link>}</nav>
-    </main>;
+    <CampusAds placement="search"/></main>;
 }
