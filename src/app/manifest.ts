@@ -1,0 +1,2 @@
+import type {MetadataRoute} from "next";
+export default function manifest():MetadataRoute.Manifest{return {id:"/",name:"책사이 · 캠퍼스 교재 대여",short_name:"책사이",lang:"ko",start_url:"/",scope:"/",display:"standalone",theme_color:"#193b60",background_color:"#ffffff",icons:[{src:"/icons/book-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icons/book-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]}}
