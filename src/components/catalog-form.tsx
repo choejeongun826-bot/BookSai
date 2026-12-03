@@ -46,6 +46,7 @@ export function CatalogForm({locations,department}:{locations:{id:string;name:st
   },[setValue]);
   const scanned=useCallback((isbn:string)=>{setValue('isbn',isbn);void lookup(isbn);},[setValue,lookup]);
   const [submitError,setSubmitError]=useState('');
+  const [extraSlots,setExtraSlots]=useState<string[]>([]);
   return <form className="catalog-form" onSubmit={event=>{
     event.preventDefault();const form=new FormData(event.currentTarget);
     startTransition(async()=>{
@@ -65,6 +66,11 @@ export function CatalogForm({locations,department}:{locations:{id:string;name:st
     <fieldset><legend>대여 조건</legend><p>{quote||'동일 판본의 중고 기준가격으로 대여료를 산정합니다.'}</p>
       <label>교내 인계 장소<select name="location_id" required defaultValue=""><option value="" disabled>장소 선택</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
       <label>인계 가능 일시 (한국 시간)<input type="datetime-local" name="available_at" required/></label><label>반납 기한<input type="date" name="return_due" required/></label>
+      {extraSlots.map((id,i)=><div className="grid gap-2 rounded-xl border border-slate-300 p-3" key={id}>
+        <label>추가 인계 장소 {i+1}<select name="alternative_location" required defaultValue=""><option disabled value="">장소 선택</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+        <label>추가 인계 일시 {i+1} (한국 시간)<input name="alternative_at" type="datetime-local" required/></label>
+        <button type="button" className="justify-self-end underline" onClick={()=>setExtraSlots(slots=>slots.filter(s=>s!==id))}>후보 삭제</button></div>)}
+      {extraSlots.length<4&&<button type="button" className="justify-self-start underline" onClick={()=>setExtraSlots(slots=>[...slots,crypto.randomUUID()])}>다른 인계 일정 추가</button>}
       <label className="inline-check"><input type="checkbox" name="allow_buyout"/>합의에 의한 인수 허용</label>
     </fieldset>{submitError&&<p role="alert">{submitError}</p>}<button className="primary" disabled={pending||busy}>{pending?'등록 중…':'교재 등록하기'}</button></form>;
 }

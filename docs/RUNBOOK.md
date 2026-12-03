@@ -28,6 +28,10 @@ pnpm dev --hostname 127.0.0.1
 
 ## 외부 연동
 
+### 두 스마트폰으로 모의 거래하기
+
+운영과 분리한 책사이 시연용 Supabase 프로젝트와 전용 HTTPS 주소를 사용한다. 시연 프로젝트에서만 SQL Editor로 `update public.trade_settings set mock_enabled=true where singleton;`을 실행한다. 한 학생이 매물을 등록하면 관리자가 `/admin`에서 이용 권한이 있는 가격 근거를 검토해 가격을 확정한다. 다른 학생은 같은 학교 계정으로 그 매물을 찾아 신청한다. 각자 로그인한 스마트폰에서 거래 상세를 열고 승인·일정 합의·모의 결제·양측 인계와 반납 순서로 시연한다. 관리자 계정에서 모의 정산까지 확인한 뒤 `mock_enabled=false`로 복원한다. 로컬 전용 가상 계정과 개발 시간 조작 도구는 이 프로젝트로 옮기지 않는다.
+
 학교 이메일 가입 확인 템플릿은 `supabase/templates/confirmation.html`에 있다. 호스팅한 프로젝트에서는 Supabase **Authentication → Email Templates → Confirm signup**에 이 템플릿을 적용한다. Site URL은 사용자가 실제로 접속하는 HTTPS 원점 및 NEXT_PUBLIC_SITE_URL과 일치시킨다. 로컬 시연과 가입에도 `127.0.0.1` 주소를 사용한다. [Supabase 이메일 템플릿 문서](https://supabase.com/docs/guides/auth/auth-email-templates)
 
 - 서지 검색은 기존 DB를 먼저 사용한다. 국립중앙도서관 서지정보 Open API 사용 신청 후 승인 키를 서버에 NL_ISBN_API_KEY로 설정한다. 중고가격 표본은 별도의 사용권과 출처가 필요하다. 관리자가 출처·거래가/호가를 입력할 수 있다.

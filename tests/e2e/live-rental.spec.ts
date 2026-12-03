@@ -9,7 +9,12 @@ test('학생별 브라우저에서 등록·신청·조율·모의 결제·반납
   try {
     const adminApi=await apiAs('admin'), readerApi=await apiAs('borrower');
     const code=freshISBN();
-    await fillListing(owner,code);await capture(owner,'listing-form');await press(owner,'교재 등록하기');
+    await fillListing(owner,code);
+    await owner.locator('select[name=location_id]').selectOption({label:'중앙도서관 앞'});
+    await press(owner,'다른 인계 일정 추가');
+    await owner.locator('select[name=alternative_location]').selectOption({label:'정문'});
+    await owner.locator('input[name=alternative_at]').fill(localDate(2)+'T09:20');
+    await capture(owner,'listing-form');await press(owner,'교재 등록하기');
     await expect(owner).toHaveURL(/\/books\/[\da-f-]{36}$/);
     const listingUrl=new URL(owner.url()).pathname;
     await expect(owner.getByText('가격 검토 중',{exact:true})).toBeVisible();
@@ -24,9 +29,13 @@ test('학생별 브라우저에서 등록·신청·조율·모의 결제·반납
     await capture(borrower,'listing-detail');await press(borrower,'찜하기');
     await expect(borrower.getByRole('button',{name:'찜 해제'})).toBeVisible();
     await borrower.getByRole('link',{name:'대여 신청',exact:true}).click();
+    await borrower.getByRole('radio',{name:/정문/}).check();
     await capture(borrower,'rental-request');await press(borrower,'이 일정으로 대여 신청');
     await expect(borrower).toHaveURL(/\/trades\/[\da-f-]{36}$/);
     const trade=new URL(borrower.url()).pathname, id=trade.split('/').at(-1)!;
+    const chosen=await readerApi.db.from('appointment_proposals').select('location,scheduled_at').eq('transaction_id',id).eq('version',1).single();
+    expect(chosen.error).toBeNull();expect(chosen.data?.location).toBe('정문');
+    expect(Date.parse(chosen.data!.scheduled_at)).toBe(Date.parse(localDate(2)+'T09:20:00+09:00'));
     const extraApi=await apiAs('extra'), outsiderApi=await apiAs('outsider');
     const [hiddenTrade,hiddenChat,hiddenListing,privileged]=await Promise.all([
       extraApi.db.from('rental_transactions').select('id').eq('id',id),

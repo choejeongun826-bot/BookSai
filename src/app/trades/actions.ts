@@ -6,7 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 export async function requestRental(form: FormData) {
   const id = z.uuid().parse(form.get("listing"));
   const db = await createClient();
-  const { data, error } = await db.rpc("request_rental", { p_listing: id });
+  const slot=form.get("slot");
+  const choice=slot && slot!=="primary"?z.uuid().safeParse(slot):null;
+  if(choice && !choice.success)redirect("/trades/new?listing="+id+"&error="+encodeURIComponent("인계 후보를 확인해 주세요."));
+  const { data, error } = await db.rpc("request_rental", { p_listing: id, p_slot: choice?.data||null });
   if (error) redirect(`/trades/new?listing=${id}&error=${encodeURIComponent(error.message)}`);
   redirect(`/trades/${data}`);
 }

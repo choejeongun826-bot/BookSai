@@ -35,7 +35,24 @@ export async function login(browser:Browser,baseURL:string,name:string,width=110
   return page;
 }
 export async function capture(page:Page,name:string){
-  await mkdir('docs/screens',{recursive:true});await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  const ready = {
+    'listing-form': page.getByRole('button',{name:'교재 등록하기',exact:true}),
+    'listing-detail': page.getByRole('button',{name:'찜하기',exact:true}),
+    'rental-request': page.getByRole('button',{name:'이 일정으로 대여 신청',exact:true}),
+    'trade-detail': page.getByRole('button',{name:'교재 전달 확인',exact:true}),
+    'return': page.getByRole('button',{name:'반납 수령 확인',exact:true}),
+    'admin-dashboard': page.getByRole('heading',{name:'운영 관리',exact:true}),
+    'campus-home': page.getByRole('heading',{name:'최근 등록된 교재',exact:true})
+  } as const;
+  const control=ready[name as keyof typeof ready];
+  if(!control)throw new Error('Unknown screenshot: '+name);
+  await expect(control).toBeVisible();
+  await mkdir('docs/screens',{recursive:true});
+  await page.evaluate(async()=>{
+    window.scrollTo(0,0);
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images,img=>img.decode().catch(()=>undefined)));
+  });
   await page.screenshot({path:'docs/screens/'+name+'.png',fullPage:true});
 }
 export async function press(page:Page,name:string){await page.getByRole('button',{name,exact:true}).click();}
