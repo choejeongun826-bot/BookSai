@@ -4,13 +4,14 @@ import { configured } from '@/lib/supabase/config';
 import { logout } from '@/app/auth/actions';
 import { editProfile } from './actions';
 import { won } from '@/lib/catalog';
+import { AppInstallControl } from '@/components/app-install';
 
 type Finance={mock:boolean;savings:number;rental_earnings:number;awaiting:number;paid:number};
 const warningKind:Record<string,string>={owner_no_show:'첫 인계 불참',return_no_show:'반납 약속 불참'};
 export default async function Account({searchParams}:{searchParams:Promise<{notice?:string}>}){
   const db=configured?await createClient():null;
   const user=db?(await db.auth.getUser()).data.user:null;
-  if(!db||!user)return <section className="legal"><h1>마이페이지</h1><p>학교 계정으로 로그인하면 등록한 교재와 거래 내역을 확인할 수 있어요.</p><Link className="primary" href="/auth">로그인</Link></section>;
+  if(!db||!user)return <section className="legal"><h1>마이페이지</h1><p>학교 계정으로 로그인하면 등록한 교재와 거래 내역을 확인할 수 있어요.</p><Link className="primary" href="/auth">로그인</Link><AppInstallControl/></section>;
   const [profile,campus,admin,listings,favorites,ledger,warnings,restriction,{notice}]=await Promise.all([
     db.from('profiles').select('nickname,department,universities(name)').eq('id',user.id).single(),db.rpc('current_university'),db.rpc('is_admin'),
     db.from('catalog').select('id,title').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(5),
@@ -39,6 +40,7 @@ export default async function Account({searchParams}:{searchParams:Promise<{noti
     <section><h2>경고 및 이용 제한</h2>{restriction.data&&<p>신규 등록 제한 · {restriction.data.reason}</p>}
     {warnings.data.filter(w=>w.kind==='owner_no_show').length>=2&&<p>첫 인계 불참 누적으로 신규 등록이 제한됩니다.</p>}
     {!warnings.data.length&&!restriction.data&&<p>현재 적용된 조치가 없습니다.</p>}{warnings.data.map(w=><Link key={w.transaction_id+w.created_at} href={'/trades/'+w.transaction_id}>{warningKind[w.kind]||w.kind} · 거래 확인</Link>)}</section>
+    <AppInstallControl/>
     <section><h2>계정 및 고객지원</h2><Link href="/notifications">알림 및 설정</Link><Link href="/me/support">문의 및 답변</Link><Link href="/me/survey">이용 후 설문</Link><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link>
     {admin.data&&<Link href="/admin">관리자 페이지</Link>}<Link href="/me/close">회원탈퇴</Link><form action={logout}><button className="primary">로그아웃</button></form></section></div></section>;
 }

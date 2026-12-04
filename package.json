@@ -21,6 +21,7 @@
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
     "@tanstack/react-query": "latest",
+    "@zxing/library": "^0.21.3",
     "class-variance-authority": "latest",
     "clsx": "latest",
     "lucide-react": "latest",

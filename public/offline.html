@@ -1,1 +1,41 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오프라인 · 책사이</title><style>body{font:17px/1.6 system-ui;color:#193b60;max-width:34rem;margin:15vh auto;padding:24px}a{color:inherit}</style><h1>인터넷 연결을 확인해 주세요</h1><p>교재 검색과 거래를 계속하려면 네트워크에 연결한 뒤 다시 시도해 주세요.</p><a href="/">책사이 홈 다시 열기</a></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193b60">
+  <title>인터넷 연결 확인 · 책사이</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f6f9; color: #111827; font: 1rem/1.65 system-ui, sans-serif; }
+    main { max-width: 30rem; margin: 15vh auto 0; padding: 1.5rem; }
+    h1 { color: #193b60; font-size: 1.7rem; line-height: 1.35; }
+    button, a { min-height: 44px; display: inline-flex; align-items: center; padding: .5rem 1rem; font: inherit; }
+    button { border: 0; border-radius: .65rem; background: #193b60; color: white; cursor: pointer; }
+    a { color: #193b60; }
+    :focus-visible { outline: 3px solid #168275; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>인터넷 연결을 확인해 주세요</h1>
+    <p>Wi-Fi나 모바일 데이터에 연결한 뒤 보고 있던 페이지를 다시 열어 주세요.</p>
+    <button id="retry" type="button">다시 시도</button>
+    <a href="/">책사이 홈</a>
+    <p role="status" id="connection"></p>
+  </main>
+  <script>
+    const statusLine = document.getElementById("connection");
+    document.getElementById("retry").addEventListener("click", () => {
+      if (navigator.onLine) {
+        window.location.reload();
+      } else {
+        statusLine.textContent = "아직 인터넷에 연결되지 않았습니다.";
+      }
+    });
+    window.addEventListener("online", () => {
+      statusLine.textContent = "다시 시도 버튼을 눌러 연결을 확인해 주세요.";
+    });
+  </script>
+</body>
+</html>
