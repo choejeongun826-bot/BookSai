@@ -30,4 +30,6 @@ pnpm dev --hostname 127.0.0.1
 - [로컬 시연·외부 계정 설정·Vercel 배포](docs/RUNBOOK.md)
 - [단계별 구현 현황과 남은 작업](IMPLEMENTATION_STATUS.md)
 - [실행한 검사·오류·수정 이력](DEVELOPMENT_LOG.md)
+- [24개 필수 시나리오와 검증 방법](docs/VERIFICATION.md)
+- [발표용 화면 7장](docs/screens/README.md)
 - [서비스 정책과 개발 원칙](CLAUDE.md)
