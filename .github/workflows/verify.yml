@@ -48,3 +48,10 @@ jobs:
           name: booksai-demo-screens
           path: docs/screens/*.png
           retention-days: 7
+      - run: node scripts/check-student-tour.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: booksai-student-tour
+          path: .tmp/student-tour/
+          if-no-files-found: error
+          retention-days: 7

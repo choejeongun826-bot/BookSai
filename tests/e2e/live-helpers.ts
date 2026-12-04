@@ -2,6 +2,7 @@ import { expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
+import { exportStudentScene } from './student-tour';
 
 if (existsSync('.env.test.local')) process.loadEnvFile('.env.test.local');
 export const live=process.env.BOOKSAI_LIVE_E2E==='1';
@@ -52,6 +53,7 @@ export async function capture(page:Page,name:string){
   await page.evaluate(()=>window.scrollTo(0,0));
   await expect.poll(()=>page.locator('main img:visible, article img:visible').evaluateAll(nodes=>nodes.every(node=>(node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth>0)),{timeout:10000}).toBe(true);
   await page.screenshot({path:'docs/screens/'+name+'.png',fullPage:true,timeout:15000});
+  await exportStudentScene(page,name);
 }
 export async function press(page:Page,name:string){console.info("Submitting:",name);await page.getByRole('button',{name,exact:true}).click();}
 export function localDate(days:number){return new Date(Date.now()+9*3600000+days*86400000).toISOString().slice(0,10);}
