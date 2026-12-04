@@ -35,6 +35,7 @@ export async function login(browser:Browser,baseURL:string,name:string,width=110
   return page;
 }
 export async function capture(page:Page,name:string){
+  console.info("Capturing screen:",name);
   const ready = {
     'listing-form': page.getByRole('button',{name:'교재 등록하기',exact:true}),
     'listing-detail': page.getByRole('button',{name:'찜하기',exact:true}),
@@ -48,14 +49,11 @@ export async function capture(page:Page,name:string){
   if(!control)throw new Error('Unknown screenshot: '+name);
   await expect(control).toBeVisible();
   await mkdir('docs/screens',{recursive:true});
-  await page.evaluate(async()=>{
-    window.scrollTo(0,0);
-    await document.fonts.ready;
-    await Promise.all(Array.from(document.images,img=>img.decode().catch(()=>undefined)));
-  });
-  await page.screenshot({path:'docs/screens/'+name+'.png',fullPage:true});
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await expect.poll(()=>page.locator('main img:visible, article img:visible').evaluateAll(nodes=>nodes.every(node=>(node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth>0)),{timeout:10000}).toBe(true);
+  await page.screenshot({path:'docs/screens/'+name+'.png',fullPage:true,timeout:15000});
 }
-export async function press(page:Page,name:string){await page.getByRole('button',{name,exact:true}).click();}
+export async function press(page:Page,name:string){console.info("Submitting:",name);await page.getByRole('button',{name,exact:true}).click();}
 export function localDate(days:number){return new Date(Date.now()+9*3600000+days*86400000).toISOString().slice(0,10);}
 export const bookTitle='캠퍼스 생물학 실습';
 export function freshISBN(){

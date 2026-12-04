@@ -77,5 +77,5 @@ test('학생별 브라우저에서 등록·신청·조율·모의 결제·반납
     try {await fresh.goto(trade);await expect(fresh.getByText('거래 완료',{exact:true})).toBeVisible();await fresh.goto('/admin');await expect(fresh.getByRole('heading',{name:'페이지를 찾을 수 없어요'})).toBeVisible();}finally{await fresh.context().close();}
     await admin.goto('/admin');await expect(admin.getByRole('heading',{name:'운영 관리'})).toBeVisible();
     await capture(admin,'admin-dashboard');await owner.goto('/');await capture(owner,'campus-home');
-  } finally {await Promise.all([owner,borrower,admin].map(p=>p.context().close()));}
+  } finally {await Promise.allSettled([owner,borrower,admin].map(p=>p.context().close()));}
 });
